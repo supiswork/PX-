@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ShopPOS — ระบบขายของชำ</title>
+<style>
+:root {
+  --white: #FFFFFF;
+  --bg: #F0F4F8;
+  --blue: #2563EB;
+  --blue-light: #DBEAFE;
+  --blue-dark: #1D4ED8;
+  --green: #16A34A;
+  --green-light: #DCFCE7;
+  --orange: #EA580C;
+  --orange-light: #FFEDD5;
+  --red: #DC2626;
+  --red-light: #FEE2E2;
+  --gray-50: #F8FAFC;
+  --gray-100: #F1F5F9;
+  --gray-200: #E2E8F0;
+  --gray-300: #CBD5E1;
+  --gray-400: #94A3B8;
+  --gray-500: #64748B;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1E293B;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow: 0 2px 8px rgba(0,0,0,0.10);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--gray-800);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+/* NAV */
+#nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--white);
+  border-top: 1px solid var(--gray-200);
+  display: flex; justify-content: space-around;
+  padding: 6px 0 env(safe-area-inset-bottom);
+  z-index: 1000;
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 6px 12px; cursor: pointer; border-radius: var(--radius-sm);
+  color: var(--gray-400); transition: all 0.2s; min-width: 56px;
+}
+.nav-item.active { color: var(--blue); }
+.nav-item svg { width: 22px; height: 22px; margin-bottom: 3px; }
+.nav-item span { font-size: 10px; font-weight: 500; }
+/* PAGES */
+.page { display: none; padding: 12px 12px 80px; min-height: 100vh; }
+.page.active { display: block; }
+/* HEADER */
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; gap: 8px;
+}
+.page-title { font-size: 18px; font-weight: 700; color: var(--gray-800); }
+/* CARDS */
+.card {
+  background: var(--white); border-radius: var(--radius);
+  padding: 14px; box-shadow: var(--shadow-sm); margin-bottom: 10px;
+}
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--radius-sm); border: none;
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:active { background: var(--blue-dark); }
+.btn-success { background: var(--green); color: white; }
+.btn-warning { background: var(--orange); color: white; }
+.btn-danger { background: var(--red); color: white; }
+.btn-ghost { background: var(--gray-100); color: var(--gray-600); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-icon { padding: 7px; }
+/* BADGES */
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.badge-blue { background: var(--blue-light); color: var(--blue); }
+.badge-green { background: var(--green-light); color: var(--green); }
+.badge-orange { background: var(--orange-light); color: var(--orange); }
+.badge-red { background: var(--red-light); color: var(--red); }
+.badge-gray { background: var(--gray-100); color: var(--gray-500); }
+/* TABS */
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  padding: 6px 14px; border-radius: 20px; border: none;
+  background: var(--gray-200); color: var(--gray-600);
+  font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: all 0.15s;
+}
+.tab-btn.active { background: var(--blue); color: white; }
+/* FORMS */
+.form-group { margin-bottom: 12px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-600); margin-bottom: 4px; }
+.form-input {
+  width: 100%; padding: 9px 12px; border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-sm); font-size: 14px; background: var(--white);
+  transition: border-color 0.15s; outline: none;
+}
+.form-input:focus { border-color: var(--blue); }
+select.form-input { cursor: pointer; }
+/* GRID */
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+@media (min-width: 768px) { .product-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
+/* PRODUCT CARD */
+.product-card {
+  background: var(--white); border-radius: var(--radius);
+  padding: 12px; box-shadow: var(--shadow-sm);
+  cursor: pointer; transition: all 0.15s; text-align: center;
+  border: 2px solid transparent; position: relative;
+}
+.product-card:active { transform: scale(0.97); }
+.product-card.selected { border-color: var(--blue); background: var(--blue-light); }
+.product-card.out-of-stock { opacity: 0.5; }
+.product-img {
+  width: 80px; height: 80px; object-fit: cover;
+  border-radius: var(--radius-sm); margin: 0 auto 8px;
+  display: block; background: var(--gray-100);
+}
+.product-img-placeholder {
+  width: 80px; height: 80px; background: var(--gray-100);
+  border-radius: var(--radius-sm); margin: 0 auto 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gray-300); font-size: 28px;
+}
+.product-name { font-size: 12px; font-weight: 600; color: var(--gray-700); margin-bottom: 4px; line-height: 1.3; }
+.product-price { font-size: 14px; font-weight: 700; color: var(--blue); }
+.product-stock-badge {
+  position: absolute; top: 6px; right: 6px;
+  font-size: 10px; padding: 1px 6px; border-radius: 10px;
+}
+/* CART */
+#cart-panel {
+  position: fixed; bottom: 64px; left: 0; right: 0;
+  background: var(--white); border-top: 2px solid var(--blue);
+  z-index: 900; transition: transform 0.3s;
+  max-height: 60vh; overflow-y: auto;
+}
+#cart-toggle-btn {
+  position: fixed; bottom: 70px; right: 14px;
+  background: var(--blue); color: white; border: none;
+  border-radius: 50px; padding: 10px 18px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  z-index: 950; box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 6px;
+}
+.cart-badge {
+  background: var(--orange); color: white;
+  border-radius: 50%; width: 20px; height: 20px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+}
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; padding: 8px 10px; font-size: 11px;
+  font-weight: 700; color: var(--gray-500); border-bottom: 2px solid var(--gray-200);
+  white-space: nowrap; background: var(--gray-50);
+}
+td {
+  padding: 8px 10px; font-size: 12px; border-bottom: 1px solid var(--gray-100);
+  color: var(--gray-700);
+}
+tr:hover td { background: var(--gray-50); }
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 2000; display: flex; align-items: flex-end;
+  justify-content: center; padding: 0;
+}
+.modal-overlay.center { align-items: center; padding: 16px; }
+.modal {
+  background: var(--white); border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  width: 100%; max-height: 90vh; overflow-y: auto;
+  padding: 20px; animation: slideUp 0.25s ease;
+}
+.modal-overlay.center .modal { border-radius: var(--radius-lg); max-width: 480px; }
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.modal-title { font-size: 16px; font-weight: 700; }
+.modal-close { background: var(--gray-100); border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+/* STAT CARDS */
+.stat-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+@media (min-width: 600px) { .stat-row { grid-template-columns: repeat(4, 1fr); } }
+.stat-card { background: var(--white); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow-sm); }
+.stat-label { font-size: 11px; color: var(--gray-500); font-weight: 600; margin-bottom: 4px; }
+.stat-value { font-size: 18px; font-weight: 800; }
+/* MISC */
+.divider { height: 1px; background: var(--gray-200); margin: 12px 0; }
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+.text-blue { color: var(--blue); }
+.text-orange { color: var(--orange); }
+.text-gray { color: var(--gray-400); }
+.font-bold { font-weight: 700; }
+.font-medium { font-weight: 600; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.flex { display: flex; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.flex-center { display: flex; justify-content: center; align-items: center; }
+.gap-2 { gap: 8px; }
+.gap-1 { gap: 4px; }
+.img-upload-area {
+  border: 2px dashed var(--gray-300); border-radius: var(--radius);
+  padding: 20px; text-align: center; cursor: pointer;
+  color: var(--gray-400); transition: all 0.2s;
+}
+.img-upload-area:hover { border-color: var(--blue); color: var(--blue); }
+.qty-control { display: flex; align-items: center; gap: 8px; }
+.qty-btn {
+  width: 28px; height: 28px; border-radius: 50%; border: none;
+  background: var(--blue); color: white; font-size: 18px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; flex-shrink: 0;
+}
+.qty-btn.minus { background: var(--gray-200); color: var(--gray-600); }
+.qty-num { font-weight: 700; font-size: 15px; min-width: 24px; text-align: center; }
+.alert { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+.alert-warning { background: var(--orange-light); color: var(--orange); }
+.alert-success { background: var(--green-light); color: var(--green); }
+.alert-info { background: var(--blue-light); color: var(--blue); }
+.search-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--white); border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius); padding: 8px 12px; margin-bottom: 12px;
+}
+.search-bar input { border: none; outline: none; flex: 1; font-size: 14px; background: transparent; }
+.low-stock { background: var(--orange-light) !important; }
+</style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav id="nav">
+  <div class="nav-item active" onclick="showPage('order')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4m1.6 8l-1.1 5.5a1 1 0 001 1.2H18"/><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/></svg>
+    <span>ออร์เดอร์</span>
+  </div>
+  <div class="nav-item" onclick="showPage('order-history')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+    <span>ประวัติขาย</span>
+  </div>
+  <div class="nav-item" onclick="showPage('transaction')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+    <span>บัญชี</span>
+  </div>
+  <div class="nav-item" onclick="showPage('purchase')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+    <span>ซื้อสินค้า</span>
+  </div>
+  <div class="nav-item" onclick="showPage('stock')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+    <span>สต๊อก</span>
+  </div>
+  <div class="nav-item" onclick="showPage('dashboard')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <span>Dashboard</span>
+  </div>
+  <div class="nav-item" onclick="showPage('adjust')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+    <span>ปรับ</span>
+  </div>
+  <div class="nav-item" onclick="showPage('products')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+    <span>สินค้า</span>
+  </div>
+</nav>
+
+<!-- ===== PAGE: ORDER ===== -->
+<div class="page active" id="page-order">
+  <div class="page-header">
+    <div class="page-title">🛒 รับออร์เดอร์</div>
+    <div class="flex gap-2">
+      <button class="btn btn-ghost btn-sm" id="clear-cart-btn" onclick="clearCart()">ล้างตะกร้า</button>
+    </div>
+  </div>
+  <div class="tabs" id="order-tabs"></div>
+  <div class="search-bar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="ค้นหาสินค้า..." oninput="filterOrderProducts(this.value)" id="order-search">
+  </div>
+  <div class="product-grid" id="order-products"></div>
+</div>
+
+<!-- Cart Float Button -->
+<button id="cart-toggle-btn" onclick="toggleCart()" style="display:none">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4m1.6 8l-1.1 5.5a1 1 0 001 1.2H18"/><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/></svg>
+  ตะกร้า <span class="cart-badge" id="cart-count">0</span>
+</button>
+
+<div id="cart-panel" style="display:none">
+  <div style="padding:12px 14px 0">
+    <div class="flex-between" style="margin-bottom:8px">
+      <div style="font-weight:700;font-size:15px">🧾 ตะกร้า</div>
+      <button class="btn btn-ghost btn-sm" onclick="toggleCart()">ปิด ✕</button>
+    </div>
+    <div id="cart-items"></div>
+    <div class="divider"></div>
+    <div class="flex-between font-bold" style="font-size:16px;margin-bottom:12px">
+      <span>รวม</span>
+      <span class="text-blue" id="cart-total">฿0</span>
+    </div>
+    <button class="btn btn-success" style="width:100%;justify-content:center;padding:12px" onclick="openCheckout()">
+      ✅ ชำระเงิน
+    </button>
+    <div style="height:12px"></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: ORDER HISTORY ===== -->
+<div class="page" id="page-order-history">
+  <div class="page-header">
+    <div class="page-title">📋 ประวัติการขาย</div>
+    <div class="flex gap-2">
+      <button class="btn btn-ghost btn-sm" onclick="openGSheet('orders')">📊 Google Sheet</button>
+    </div>
+  </div>
+  <div class="stat-row" id="oh-stats"></div>
+  <div class="card" style="margin-bottom:10px">
+    <div class="flex gap-2" style="flex-wrap:wrap">
+      <input type="date" class="form-input" style="max-width:160px" id="oh-filter-date" onchange="renderOrderHistory()">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('oh-filter-date').value='';renderOrderHistory()">ทั้งหมด</button>
+    </div>
+  </div>
+  <div id="order-history-list"></div>
+</div>
+
+<!-- ===== PAGE: TRANSACTION ===== -->
+<div class="page" id="page-transaction">
+  <div class="page-header">
+    <div class="page-title">💰 บัญชีรายรับ-จ่าย</div>
+    <div class="flex gap-2">
+      <button class="btn btn-ghost btn-sm" onclick="showBalanceModal()">💳 ยอดคงเหลือ</button>
+      <button class="btn btn-ghost btn-sm" onclick="openGSheet('transactions')">📊 Sheet</button>
+    </div>
+  </div>
+  <div class="stat-row" id="tx-stats"></div>
+  <div class="card" style="margin-bottom:10px">
+    <div class="flex gap-2" style="flex-wrap:wrap">
+      <input type="date" class="form-input" style="max-width:160px" id="tx-filter-date" onchange="renderTransactions()">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('tx-filter-date').value='';renderTransactions()">ทั้งหมด</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>วันที่</th><th>รหัส</th><th>รายการ</th>
+            <th class="text-right">รายรับ</th><th class="text-right">รายจ่าย</th>
+            <th class="text-right">คงเหลือ</th><th>หมายเหตุ</th>
+          </tr>
+        </thead>
+        <tbody id="tx-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: PURCHASE ===== -->
+<div class="page" id="page-purchase">
+  <div class="page-header">
+    <div class="page-title">🏪 ซื้อสินค้าเข้า</div>
+    <div class="flex gap-2">
+      <button class="btn btn-primary btn-sm" onclick="openAddPurchaseItem()">+ เพิ่มสินค้า</button>
+    </div>
+  </div>
+  <div class="card" style="background:var(--blue-light);border:1.5px solid var(--blue)">
+    <div class="flex-between">
+      <div>
+        <div style="font-size:11px;color:var(--blue);font-weight:600">ยอดรวมการซื้อรอบนี้</div>
+        <div style="font-size:22px;font-weight:800;color:var(--blue)" id="purchase-total-display">฿0.00</div>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn btn-ghost btn-sm" onclick="addPurchaseDiscount()">+ ส่วนลด</button>
+        <button class="btn btn-success" onclick="savePurchase()">💾 Save Purchase</button>
+      </div>
+    </div>
+    <div id="purchase-discount-row" style="display:none;margin-top:8px">
+      <div class="flex gap-2 align-items-center">
+        <span style="font-size:13px;color:var(--gray-600)">ส่วนลด:</span>
+        <input type="number" class="form-input" style="max-width:120px;padding:6px 10px" id="purchase-discount-input" min="0" value="0" oninput="calcPurchaseTotal()">
+        <span style="font-size:13px;color:var(--gray-600)">บาท</span>
+      </div>
+    </div>
+  </div>
+  <div id="purchase-items-list"></div>
+</div>
+
+<!-- ===== PAGE: PURCHASE HISTORY ===== -->
+<div class="page" id="page-purchase-history">
+  <div class="page-header">
+    <div class="page-title">📦 ประวัติการซื้อ</div>
+    <button class="btn btn-ghost btn-sm" onclick="openGSheet('purchases')">📊 Sheet</button>
+  </div>
+  <div class="card" style="margin-bottom:10px">
+    <div class="flex gap-2">
+      <input type="date" class="form-input" style="max-width:160px" id="ph-filter-date" onchange="renderPurchaseHistory()">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('ph-filter-date').value='';renderPurchaseHistory()">ทั้งหมด</button>
+    </div>
+  </div>
+  <div id="purchase-history-list"></div>
+</div>
+
+<!-- ===== PAGE: STOCK ===== -->
+<div class="page" id="page-stock">
+  <div class="page-header">
+    <div class="page-title">📦 คลังสินค้า</div>
+  </div>
+  <div class="search-bar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="ค้นหา..." oninput="filterStock(this.value)">
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>รหัส</th><th>สินค้า</th><th>หมวด</th><th class="text-right">ซื้อเข้า</th><th class="text-right">ขายออก</th><th class="text-right">คงเหลือ</th><th>สถานะ</th></tr>
+        </thead>
+        <tbody id="stock-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: DASHBOARD ===== -->
+<div class="page" id="page-dashboard">
+  <div class="page-header">
+    <div class="page-title">📊 Dashboard</div>
+  </div>
+  <div id="dashboard-content"></div>
+</div>
+
+<!-- ===== PAGE: ADJUST ===== -->
+<div class="page" id="page-adjust">
+  <div class="page-header">
+    <div class="page-title">⚙️ ปรับแต่ง</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchAdjustTab('expense',this)">💸 ค่าใช้จ่าย</button>
+    <button class="tab-btn" onclick="switchAdjustTab('transfer',this)">🔄 โอนเงิน</button>
+    <button class="tab-btn" onclick="switchAdjustTab('stock-adj',this)">📦 ปรับสต๊อก</button>
+    <button class="tab-btn" onclick="switchAdjustTab('cash-adj',this)">💵 ปรับเงินสด</button>
+  </div>
+  <div id="adjust-expense" class="adjust-tab">
+    <div class="card">
+      <div class="form-group"><label class="form-label">ชื่อรายการ</label><input type="text" class="form-input" id="exp-name" placeholder="เช่น ค่าน้ำ ค่าไฟ"></div>
+      <div class="form-group"><label class="form-label">จำนวนเงิน (บาท)</label><input type="number" class="form-input" id="exp-amount" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label class="form-label">หมายเหตุ</label><input type="text" class="form-input" id="exp-note" placeholder="(ไม่บังคับ)"></div>
+      <button class="btn btn-danger" onclick="saveExpense()" style="width:100%;justify-content:center">บันทึกค่าใช้จ่าย</button>
+    </div>
+  </div>
+  <div id="adjust-transfer" class="adjust-tab" style="display:none">
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">ประเภท</label>
+        <div class="flex gap-2">
+          <button class="btn btn-success" id="tx-in-btn" onclick="setTransferType('in')" style="flex:1;justify-content:center">+ เงินเข้า</button>
+          <button class="btn btn-ghost" id="tx-out-btn" onclick="setTransferType('out')" style="flex:1;justify-content:center">- เงินออก</button>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">ชื่อรายการ</label><input type="text" class="form-input" id="tf-name" placeholder="เช่น โอนเข้าบัญชีหลัก"></div>
+      <div class="form-group"><label class="form-label">จำนวนเงิน (บาท)</label><input type="number" class="form-input" id="tf-amount" min="0" step="0.01"></div>
+      <div class="form-group"><label class="form-label">หมายเหตุ</label><input type="text" class="form-input" id="tf-note"></div>
+      <button class="btn btn-primary" onclick="saveTransfer()" style="width:100%;justify-content:center">บันทึก</button>
+    </div>
+  </div>
+  <div id="adjust-stock-adj" class="adjust-tab" style="display:none">
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">ประเภท</label>
+        <div class="flex gap-2">
+          <button class="btn btn-success" id="sadj-add-btn" onclick="setStockAdjType('add')" style="flex:1;justify-content:center">+ เพิ่มสต๊อก</button>
+          <button class="btn btn-ghost" id="sadj-sub-btn" onclick="setStockAdjType('sub')" style="flex:1;justify-content:center">- ลดสต๊อก</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">สินค้า</label>
+        <select class="form-input" id="sadj-product"></select>
+      </div>
+      <div class="form-group"><label class="form-label">จำนวน</label><input type="number" class="form-input" id="sadj-qty" min="1" value="1"></div>
+      <div class="form-group"><label class="form-label">หมายเหตุ</label><input type="text" class="form-input" id="sadj-note" placeholder="เช่น ของหาย, นับพลาด"></div>
+      <button class="btn btn-warning" onclick="saveStockAdj()" style="width:100%;justify-content:center">บันทึกปรับสต๊อก</button>
+    </div>
+  </div>
+  <div id="adjust-cash-adj" class="adjust-tab" style="display:none">
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">ประเภท</label>
+        <div class="flex gap-2">
+          <button class="btn btn-success" id="cadj-add-btn" onclick="setCashAdjType('add')" style="flex:1;justify-content:center">+ เงินเกิน</button>
+          <button class="btn btn-ghost" id="cadj-sub-btn" onclick="setCashAdjType('sub')" style="flex:1;justify-content:center">- เงินขาด</button>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">จำนวนเงิน (บาท)</label><input type="number" class="form-input" id="cadj-amount" min="0" step="0.01"></div>
+      <div class="form-group"><label class="form-label">หมายเหตุ</label><input type="text" class="form-input" id="cadj-note"></div>
+      <button class="btn btn-primary" onclick="saveCashAdj()" style="width:100%;justify-content:center">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: PRODUCTS ===== -->
+<div class="page" id="page-products">
+  <div class="page-header">
+    <div class="page-title">🏷️ จัดการสินค้า</div>
+    <div class="flex gap-2">
+      <button class="btn btn-ghost btn-sm" onclick="openAddCategory()">+ หมวด</button>
+      <button class="btn btn-primary btn-sm" onclick="openAddProduct()">+ สินค้า</button>
+    </div>
+  </div>
+  <div class="tabs" id="product-tabs"></div>
+  <div class="product-grid" id="products-grid"></div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Checkout Modal -->
+<div class="modal-overlay" id="checkout-modal" style="display:none" onclick="closeOnOverlay(event,'checkout-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🧾 ชำระเงิน</div>
+      <button class="modal-close" onclick="closeModal('checkout-modal')">✕</button>
+    </div>
+    <div id="checkout-bill"></div>
+    <div class="divider"></div>
+    <div class="form-group">
+      <label class="form-label">วิธีชำระเงิน</label>
+      <div class="flex gap-2">
+        <button class="btn" id="pay-cash-btn" onclick="setPayMethod('cash')" style="flex:1;justify-content:center;background:var(--green-light);color:var(--green)">💵 เงินสด / โอน</button>
+        <button class="btn btn-ghost" id="pay-thai-btn" onclick="setPayMethod('thai')" style="flex:1;justify-content:center">🤝 ไทยช่วยไทย</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ส่วนลด (บาท)</label>
+      <input type="number" class="form-input" id="checkout-discount" value="0" min="0" oninput="updateCheckoutTotal()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">โน๊ต</label>
+      <input type="text" class="form-input" id="checkout-note" placeholder="หมายเหตุ (ไม่บังคับ)">
+    </div>
+    <div class="card" style="background:var(--blue-light);margin-bottom:12px">
+      <div class="flex-between">
+        <span style="font-size:13px;font-weight:600;color:var(--blue)">ยอดสุทธิ</span>
+        <span style="font-size:20px;font-weight:800;color:var(--blue)" id="checkout-net-total">฿0</span>
+      </div>
+    </div>
+    <button class="btn btn-success" style="width:100%;justify-content:center;padding:13px;font-size:15px" onclick="confirmCheckout()">✅ ยืนยันชำระเงิน</button>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay center" id="success-modal" style="display:none" onclick="closeOnOverlay(event,'success-modal')">
+  <div class="modal">
+    <div style="text-align:center;padding:10px 0">
+      <div style="font-size:50px;margin-bottom:10px">✅</div>
+      <div style="font-size:18px;font-weight:800;margin-bottom:6px">ชำระเงินสำเร็จ!</div>
+      <div style="color:var(--gray-500);margin-bottom:4px" id="success-order-id"></div>
+      <div style="font-size:24px;font-weight:800;color:var(--green)" id="success-amount"></div>
+    </div>
+    <div class="divider"></div>
+    <div id="success-receipt" style="font-size:12px;color:var(--gray-600)"></div>
+    <div style="margin-top:14px">
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="closeModal('success-modal')">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Product Modal -->
+<div class="modal-overlay" id="add-product-modal" style="display:none" onclick="closeOnOverlay(event,'add-product-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="add-product-title">+ เพิ่มสินค้าใหม่</div>
+      <button class="modal-close" onclick="closeModal('add-product-modal')">✕</button>
+    </div>
+    <input type="hidden" id="edit-product-id">
+    <div class="form-group"><label class="form-label">รหัสสินค้า</label><input type="text" class="form-input" id="prod-code" placeholder="เช่น BEV001"></div>
+    <div class="form-group"><label class="form-label">ชื่อสินค้า *</label><input type="text" class="form-input" id="prod-name" placeholder="ชื่อสินค้า"></div>
+    <div class="form-group">
+      <label class="form-label">หมวดหมู่</label>
+      <select class="form-input" id="prod-category"></select>
+    </div>
+    <div class="form-group"><label class="form-label">ราคาขาย (บาท) *</label><input type="number" class="form-input" id="prod-price" min="0" step="0.50" placeholder="0.00"></div>
+    <div class="form-group">
+      <label class="form-label">รูปภาพสินค้า</label>
+      <div class="img-upload-area" onclick="document.getElementById('prod-img-input').click()">
+        <div id="prod-img-preview">📷 แตะเพื่อเลือกรูป</div>
+      </div>
+      <input type="file" id="prod-img-input" accept="image/*" style="display:none" onchange="previewProductImage(this)">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="saveProduct()">💾 บันทึกสินค้า</button>
+  </div>
+</div>
+
+<!-- Product Detail Modal -->
+<div class="modal-overlay" id="product-detail-modal" style="display:none" onclick="closeOnOverlay(event,'product-detail-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="pd-title">รายละเอียดสินค้า</div>
+      <button class="modal-close" onclick="closeModal('product-detail-modal')">✕</button>
+    </div>
+    <div id="pd-body"></div>
+  </div>
+</div>
+
+<!-- Add Category Modal -->
+<div class="modal-overlay center" id="add-cat-modal" style="display:none" onclick="closeOnOverlay(event,'add-cat-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">+ เพิ่มหมวดหมู่ใหม่</div>
+      <button class="modal-close" onclick="closeModal('add-cat-modal')">✕</button>
+    </div>
+    <div class="form-group"><label class="form-label">ชื่อหมวดหมู่</label><input type="text" class="form-input" id="new-cat-name" placeholder="เช่น ยาสีฟัน"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="saveCategory()">ตั้งค่า</button>
+  </div>
+</div>
+
+<!-- Add Purchase Item Modal -->
+<div class="modal-overlay" id="add-purchase-modal" style="display:none" onclick="closeOnOverlay(event,'add-purchase-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">+ เพิ่มสินค้าที่ซื้อ</div>
+      <button class="modal-close" onclick="closeModal('add-purchase-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">หมวดหมู่</label>
+      <select class="form-input" id="pur-cat" onchange="filterPurchaseProducts()"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">สินค้า *</label>
+      <select class="form-input" id="pur-product"></select>
+    </div>
+    <div class="form-group"><label class="form-label">ราคาทุน/แพ็ค (บาท)</label><input type="number" class="form-input" id="pur-price" min="0" step="0.01" placeholder="0.00"></div>
+    <div class="form-group"><label class="form-label">จำนวนแพ็คที่ซื้อ</label><input type="number" class="form-input" id="pur-packs" min="1" value="1"></div>
+    <div class="form-group"><label class="form-label">จำนวนชิ้น/แพ็ค</label><input type="number" class="form-input" id="pur-units-per-pack" min="1" value="1"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="addPurchaseItem()">+ เพิ่ม</button>
+  </div>
+</div>
+
+<!-- Balance Modal -->
+<div class="modal-overlay center" id="balance-modal" style="display:none" onclick="closeOnOverlay(event,'balance-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">💳 ยอดคงเหลือ</div>
+      <button class="modal-close" onclick="closeModal('balance-modal')">✕</button>
+    </div>
+    <div class="card" style="background:var(--blue-light);margin-bottom:10px">
+      <div class="stat-label">ยอดเงินบัญชีหลัก (เงินสด/โอน)</div>
+      <div class="stat-value text-blue" id="bal-main">฿0.00</div>
+    </div>
+    <div class="card" style="background:var(--green-light)">
+      <div class="stat-label">ยอดเงินไทยช่วยไทย</div>
+      <div class="stat-value text-green" id="bal-thai">฿0.00</div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Order Modal -->
+<div class="modal-overlay" id="edit-order-modal" style="display:none" onclick="closeOnOverlay(event,'edit-order-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ แก้ไขออร์เดอร์</div>
+      <button class="modal-close" onclick="closeModal('edit-order-modal')">✕</button>
+    </div>
+    <div id="edit-order-body"></div>
+  </div>
+</div>
+
+<!-- Google Sheets Setup Modal -->
+<div class="modal-overlay center" id="gsheet-modal" style="display:none" onclick="closeOnOverlay(event,'gsheet-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📊 ตั้งค่า Google Sheets</div>
+      <button class="modal-close" onclick="closeModal('gsheet-modal')">✕</button>
+    </div>
+    <div class="alert alert-info" style="margin-bottom:12px">
+      ใส่ URL ของ Google Apps Script Web App เพื่อ sync ข้อมูลอัตโนมัติ
+    </div>
+    <div class="form-group">
+      <label class="form-label">Apps Script Web App URL</label>
+      <input type="text" class="form-input" id="gsheet-url-input" placeholder="https://script.google.com/macros/s/...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Google Sheet URL (สำหรับเปิดดู)</label>
+      <input type="text" class="form-input" id="gsheet-view-url" placeholder="https://docs.google.com/spreadsheets/d/...">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="saveGSheetConfig()">💾 บันทึก</button>
+    <div style="margin-top:14px">
+      <details>
+        <summary style="cursor:pointer;font-size:13px;color:var(--blue);font-weight:600">📋 วิธีสร้าง Apps Script</summary>
+        <div id="gsheet-instructions" style="margin-top:10px;font-size:12px;color:var(--gray-600);line-height:1.7"></div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA STORE =====================
+let DB = {
+  categories: ['ทั้งหมด','เหล้า','เบียร์','กาแฟ','เครื่องดื่มออกกำลังกาย','น้ำหวาน','อาหาร','ขนม'],
+  products: [],
+  orders: [],
+  transactions: [],
+  purchases: [],
+  purchaseHistory: [],
+  stockAdjustments: [],
+  settings: { gsheetUrl: '', gsheetViewUrl: '' }
+};
+
+function loadDB() {
+  try {
+    const saved = localStorage.getItem('shoppos_db');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      DB = { ...DB, ...parsed };
+    }
+  } catch(e) { console.error('Load DB error', e); }
+}
+
+function saveDB() {
+  try {
+    localStorage.setItem('shoppos_db', JSON.stringify(DB));
+  } catch(e) { console.error('Save DB error', e); }
+}
+
+// ===================== UTILS =====================
+function fmt(num) { return '฿' + parseFloat(num || 0).toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtDate(dt) {
+  if (!dt) return '';
+  const d = new Date(dt);
+  return d.toLocaleDateString('th-TH', {day:'2-digit',month:'2-digit',year:'2-digit'}) + ' ' +
+         d.toLocaleTimeString('th-TH', {hour:'2-digit',minute:'2-digit'});
+}
+function fmtDateOnly(dt) {
+  if (!dt) return '';
+  const d = new Date(dt);
+  return d.toISOString().split('T')[0];
+}
+function genId(prefix) {
+  const now = new Date();
+  const ts = now.getFullYear().toString().slice(-2) +
+    String(now.getMonth()+1).padStart(2,'0') +
+    String(now.getDate()).padStart(2,'0') +
+    String(now.getHours()).padStart(2,'0') +
+    String(now.getMinutes()).padStart(2,'0') +
+    String(now.getSeconds()).padStart(2,'0');
+  return prefix + ts + String(Math.floor(Math.random()*100)).padStart(2,'0');
+}
+function toast(msg, type='success') {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = `position:fixed;top:20px;left:50%;transform:translateX(-50%);
+    background:${type==='error'?'var(--red)':'var(--green)'};color:white;padding:10px 20px;
+    border-radius:30px;font-size:14px;font-weight:600;z-index:9999;
+    box-shadow:var(--shadow-lg);animation:slideUp 0.2s ease`;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ===================== NAVIGATION =====================
+let currentPage = 'order';
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + page);
+  if (pageEl) pageEl.classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  const pageMap = ['order','order-history','transaction','purchase','stock','dashboard','adjust','products'];
+  const idx = pageMap.indexOf(page);
+  if (idx >= 0) navItems[idx].classList.add('active');
+  currentPage = page;
+  // Render functions
+  if (page === 'order') renderOrderPage();
+  if (page === 'order-history') renderOrderHistory();
+  if (page === 'transaction') renderTransactions();
+  if (page === 'purchase') renderPurchasePage();
+  if (page === 'purchase-history') renderPurchaseHistory();
+  if (page === 'stock') renderStock();
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'products') renderProductsPage();
+  if (page === 'adjust') populateAdjustSelects();
+  window.scrollTo(0, 0);
+}
+
+// ===================== MODALS =====================
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeOnOverlay(e, id) { if (e.target.id === id) closeModal(id); }
+
+// ===================== STOCK CALC =====================
+function getStock(productId) {
+  const bought = DB.purchases
+    .filter(p => p.productId === productId)
+    .reduce((s, p) => s + p.totalUnits, 0);
+  const adjBought = DB.purchaseHistory
+    .flatMap(ph => ph.items)
+    .filter(i => i.productId === productId)
+    .reduce((s, i) => s + i.totalUnits, 0);
+  const totalBought = Math.max(bought, adjBought);
+
+  const sold = DB.orders
+    .filter(o => !o.cancelled)
+    .flatMap(o => o.items)
+    .filter(i => i.productId === productId)
+    .reduce((s, i) => s + i.qty, 0);
+
+  const adjPlus = DB.stockAdjustments
+    .filter(a => a.productId === productId && a.type === 'add')
+    .reduce((s, a) => s + a.qty, 0);
+  const adjMinus = DB.stockAdjustments
+    .filter(a => a.productId === productId && a.type === 'sub')
+    .reduce((s, a) => s + a.qty, 0);
+
+  const remaining = totalBought - sold + adjPlus - adjMinus;
+  return { bought: totalBought, sold, remaining: Math.max(0, remaining) };
+}
+
+// ===================== ORDER PAGE =====================
+let cart = [];
+let orderCatFilter = 'ทั้งหมด';
+let orderSearch = '';
+
+function renderOrderPage() {
+  renderOrderTabs();
+  renderOrderProducts();
+  renderCart();
+}
+
+function renderOrderTabs() {
+  const tabs = document.getElementById('order-tabs');
+  tabs.innerHTML = DB.categories.map(c =>
+    `<button class="tab-btn ${c === orderCatFilter ? 'active' : ''}" onclick="setOrderCat('${c}')">${c}</button>`
+  ).join('');
+}
+
+function setOrderCat(cat) {
+  orderCatFilter = cat;
+  renderOrderTabs();
+  renderOrderProducts();
+}
+
+function filterOrderProducts(q) {
+  orderSearch = q;
+  renderOrderProducts();
+}
+
+function renderOrderProducts() {
+  const grid = document.getElementById('order-products');
+  let prods = DB.products.filter(p => {
+    const inCat = orderCatFilter === 'ทั้งหมด' || p.category === orderCatFilter;
+    const inSearch = !orderSearch || p.name.toLowerCase().includes(orderSearch.toLowerCase());
+    return inCat && inSearch;
+  });
+
+  if (prods.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--gray-400)">ไม่มีสินค้าในหมวดนี้</div>';
+    return;
+  }
+
+  grid.innerHTML = prods.map(p => {
+    const stock = getStock(p.id);
+    const inCart = cart.find(c => c.productId === p.id);
+    const oos = stock.remaining <= 0;
+    return `
+      <div class="product-card ${inCart ? 'selected' : ''} ${oos ? 'out-of-stock' : ''}" onclick="addToCart('${p.id}')">
+        <span class="badge product-stock-badge ${oos ? 'badge-red' : 'badge-green'}">${oos ? 'หมด' : stock.remaining}</span>
+        ${p.imageData
+          ? `<img class="product-img" src="${p.imageData}" alt="${p.name}">`
+          : `<div class="product-img-placeholder">🛒</div>`}
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">${fmt(p.price)}</div>
+        ${inCart ? `<div style="margin-top:4px" onclick="event.stopPropagation()">
+          <div class="qty-control" style="justify-content:center">
+            <button class="qty-btn minus" onclick="changeCartQty('${p.id}',-1)">−</button>
+            <span class="qty-num">${inCart.qty}</span>
+            <button class="qty-btn" onclick="changeCartQty('${p.id}',1)">+</button>
+          </div>
+        </div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+function addToCart(productId) {
+  const stock = getStock(productId);
+  const prod = DB.products.find(p => p.id === productId);
+  if (!prod || stock.remaining <= 0) return;
+  const existing = cart.find(c => c.productId === productId);
+  if (existing) {
+    if (existing.qty < stock.remaining) existing.qty++;
+  } else {
+    cart.push({ productId, qty: 1 });
+  }
+  renderCart();
+  renderOrderProducts();
+}
+
+function changeCartQty(productId, delta) {
+  const idx = cart.findIndex(c => c.productId === productId);
+  if (idx < 0) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  renderCart();
+  renderOrderProducts();
+}
+
+function clearCart() {
+  cart = [];
+  renderCart();
+  renderOrderProducts();
+}
+
+function getCartTotal() {
+  return cart.reduce((s, c) => {
+    const p = DB.products.find(pr => pr.id === c.productId);
+    return s + (p ? p.price * c.qty : 0);
+  }, 0);
+}
+
+function renderCart() {
+  const total = getCartTotal();
+  const count = cart.reduce((s, c) => s + c.qty, 0);
+  document.getElementById('cart-count').textContent = count;
+  document.getElementById('cart-total').textContent = fmt(total);
+  const btn = document.getElementById('cart-toggle-btn');
+  btn.style.display = count > 0 ? 'flex' : 'none';
+
+  const itemsEl = document.getElementById('cart-items');
+  if (cart.length === 0) {
+    itemsEl.innerHTML = '<div style="color:var(--gray-400);text-align:center;padding:10px">ตะกร้าว่าง</div>';
+    return;
+  }
+  itemsEl.innerHTML = cart.map(c => {
+    const p = DB.products.find(pr => pr.id === c.productId);
+    if (!p) return '';
+    return `<div class="flex-between" style="padding:6px 0;border-bottom:1px solid var(--gray-100)">
+      <div>
+        <div style="font-weight:600;font-size:13px">${p.name}</div>
+        <div style="font-size:12px;color:var(--gray-500)">${fmt(p.price)} × ${c.qty}</div>
+      </div>
+      <div class="flex align-items-center gap-2">
+        <span style="font-weight:700;color:var(--blue)">${fmt(p.price * c.qty)}</span>
+        <button style="background:var(--red-light);color:var(--red);border:none;border-radius:4px;padding:2px 6px;cursor:pointer;font-size:12px" onclick="changeCartQty('${p.id}',-99)">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let cartPanelOpen = false;
+function toggleCart() {
+  cartPanelOpen = !cartPanelOpen;
+  const panel = document.getElementById('cart-panel');
+  panel.style.display = cartPanelOpen ? 'block' : 'none';
+}
+
+// ===================== CHECKOUT =====================
+let payMethod = 'cash';
+
+function setPayMethod(m) {
+  payMethod = m;
+  document.getElementById('pay-cash-btn').style.background = m === 'cash' ? 'var(--green-light)' : '';
+  document.getElementById('pay-cash-btn').style.color = m === 'cash' ? 'var(--green)' : '';
+  document.getElementById('pay-cash-btn').className = m === 'cash' ? 'btn' : 'btn btn-ghost';
+  document.getElementById('pay-thai-btn').style.background = m === 'thai' ? 'var(--orange-light)' : '';
+  document.getElementById('pay-thai-btn').style.color = m === 'thai' ? 'var(--orange)' : '';
+  document.getElementById('pay-thai-btn').className = m === 'thai' ? 'btn' : 'btn btn-ghost';
+  if (m === 'cash') {
+    document.getElementById('pay-cash-btn').style.background = 'var(--green-light)';
+    document.getElementById('pay-cash-btn').style.color = 'var(--green)';
+  } else {
+    document.getElementById('pay-thai-btn').style.background = 'var(--orange-light)';
+    document.getElementById('pay-thai-btn').style.color = 'var(--orange)';
+  }
+  updateCheckoutTotal();
+}
+
+function openCheckout() {
+  if (cart.length === 0) { toast('กรุณาเลือกสินค้าก่อน', 'error'); return; }
+  cartPanelOpen = false;
+  document.getElementById('cart-panel').style.display = 'none';
+  document.getElementById('checkout-discount').value = '0';
+  document.getElementById('checkout-note').value = '';
+  payMethod = 'cash';
+  setPayMethod('cash');
+  renderCheckoutBill();
+  openModal('checkout-modal');
+}
+
+function renderCheckoutBill() {
+  const bill = document.getElementById('checkout-bill');
+  bill.innerHTML = `<div style="margin-bottom:10px">` +
+    cart.map(c => {
+      const p = DB.products.find(pr => pr.id === c.productId);
+      if (!p) return '';
+      return `<div class="flex-between" style="padding:5px 0;border-bottom:1px solid var(--gray-100)">
+        <div>
+          <span style="font-weight:600">${p.name}</span>
+          <span style="color:var(--gray-400);font-size:12px"> × ${c.qty}</span>
+        </div>
+        <span style="font-weight:700">${fmt(p.price * c.qty)}</span>
+      </div>`;
+    }).join('') +
+    `<div class="flex-between" style="padding:6px 0;font-size:13px;color:var(--gray-500)">
+      <span>รวมก่อนส่วนลด</span><span style="font-weight:700">${fmt(getCartTotal())}</span>
+    </div></div>`;
+  updateCheckoutTotal();
+}
+
+function updateCheckoutTotal() {
+  const disc = parseFloat(document.getElementById('checkout-discount').value) || 0;
+  const net = Math.max(0, getCartTotal() - disc);
+  document.getElementById('checkout-net-total').textContent = fmt(net);
+}
+
+function confirmCheckout() {
+  const disc = parseFloat(document.getElementById('checkout-discount').value) || 0;
+  const note = document.getElementById('checkout-note').value;
+  const gross = getCartTotal();
+  const net = Math.max(0, gross - disc);
+  const orderId = genId('S');
+  const now = new Date().toISOString();
+
+  const orderItems = cart.map(c => {
+    const p = DB.products.find(pr => pr.id === c.productId);
+    return { productId: c.productId, productCode: p.code || '', name: p.name, price: p.price, qty: c.qty, subtotal: p.price * c.qty };
+  });
+
+  const order = { id: orderId, datetime: now, items: orderItems, gross, discount: disc, net, payMethod, note, cancelled: false };
+  DB.orders.push(order);
+
+  // Transaction
+  const tx = {
+    id: orderId, datetime: now, name: 'ขาย: ' + orderItems.map(i=>i.name).join(', ').substring(0,40),
+    income: net, expense: 0, payMethod, note: payMethod === 'thai' ? '🤝 ไทยช่วยไทย' : '',
+    type: 'sale'
+  };
+  DB.transactions.push(tx);
+  saveDB();
+
+  // Show success
+  closeModal('checkout-modal');
+  document.getElementById('success-order-id').textContent = 'รหัส: ' + orderId;
+  document.getElementById('success-amount').textContent = fmt(net);
+  document.getElementById('success-receipt').innerHTML = orderItems.map(i =>
+    `<div class="flex-between"><span>${i.name} ×${i.qty}</span><span>${fmt(i.subtotal)}</span></div>`
+  ).join('') +
+  `<div class="flex-between" style="margin-top:6px;font-weight:700"><span>สุทธิ</span><span>${fmt(net)}</span></div>` +
+  (disc > 0 ? `<div style="font-size:11px;color:var(--green)">ส่วนลด: ${fmt(disc)}</div>` : '') +
+  `<div style="font-size:11px;color:var(--gray-500);margin-top:4px">ชำระด้วย: ${payMethod==='thai'?'ไทยช่วยไทย':'เงินสด/โอน'}</div>`;
+  openModal('success-modal');
+
+  cart = [];
+  renderCart();
+  renderOrderProducts();
+  syncToGSheet('order', order);
+  toast('บันทึกออร์เดอร์ ' + orderId + ' สำเร็จ!');
+}
+
+// ===================== ORDER HISTORY =====================
+function renderOrderHistory() {
+  const filterDate = document.getElementById('oh-filter-date').value;
+  let orders = [...DB.orders].reverse();
+  if (filterDate) orders = orders.filter(o => fmtDateOnly(o.datetime) === filterDate);
+
+  const totalSale = orders.filter(o=>!o.cancelled).reduce((s,o)=>s+o.net,0);
+  const totalCash = orders.filter(o=>!o.cancelled&&o.payMethod==='cash').reduce((s,o)=>s+o.net,0);
+  const totalThai = orders.filter(o=>!o.cancelled&&o.payMethod==='thai').reduce((s,o)=>s+o.net,0);
+
+  document.getElementById('oh-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">รายได้รวม</div><div class="stat-value text-blue">${fmt(totalSale)}</div></div>
+    <div class="stat-card"><div class="stat-label">เงินสด/โอน</div><div class="stat-value text-green">${fmt(totalCash)}</div></div>
+    <div class="stat-card"><div class="stat-label">ไทยช่วยไทย</div><div class="stat-value text-orange">${fmt(totalThai)}</div></div>
+    <div class="stat-card"><div class="stat-label">จำนวนออร์เดอร์</div><div class="stat-value">${orders.filter(o=>!o.cancelled).length}</div></div>`;
+
+  const list = document.getElementById('order-history-list');
+  if (orders.length === 0) {
+    list.innerHTML = '<div class="card text-center text-gray">ยังไม่มีออร์เดอร์</div>';
+    return;
+  }
+
+  list.innerHTML = orders.map(o => `
+    <div class="card ${o.cancelled ? 'text-gray' : ''}">
+      <div class="flex-between" style="margin-bottom:6px">
+        <div>
+          <span class="badge ${o.cancelled ? 'badge-gray' : o.payMethod==='thai' ? 'badge-orange' : 'badge-blue'}">${o.id}</span>
+          ${o.cancelled ? '<span class="badge badge-red" style="margin-left:4px">ยกเลิก</span>' : ''}
+        </div>
+        <div style="font-size:11px;color:var(--gray-400)">${fmtDate(o.datetime)}</div>
+      </div>
+      ${o.items.map(i => `
+        <div class="flex-between" style="font-size:12px;padding:3px 0;border-bottom:1px solid var(--gray-100)">
+          <span>${i.productCode ? '['+i.productCode+'] ' : ''}${i.name} ×${i.qty}</span>
+          <span>${fmt(i.subtotal)}</span>
+        </div>`).join('')}
+      <div style="margin-top:8px">
+        <div class="flex-between" style="font-size:13px">
+          <span style="color:var(--gray-500)">รวม</span><span style="font-weight:700">${fmt(o.gross)}</span>
+        </div>
+        ${o.discount > 0 ? `<div class="flex-between" style="font-size:12px;color:var(--green)"><span>ส่วนลด</span><span>-${fmt(o.discount)}</span></div>` : ''}
+        <div class="flex-between" style="font-size:15px;font-weight:800;color:var(--blue)">
+          <span>ยอดสุทธิ</span><span>${fmt(o.net)}</span>
+        </div>
+        <div style="font-size:11px;color:${o.payMethod==='thai'?'var(--orange)':'var(--green)'};margin-top:2px">
+          ${o.payMethod==='thai'?'🤝 ไทยช่วยไทย':'💵 เงินสด/โอน'}
+        </div>
+        ${o.note ? `<div style="font-size:11px;color:var(--gray-500)">📝 ${o.note}</div>` : ''}
+      </div>
+      ${!o.cancelled ? `
+      <div class="flex gap-2" style="margin-top:8px">
+        <button class="btn btn-ghost btn-sm" onclick="openEditOrder('${o.id}')">✏️ แก้ไข</button>
+        <button class="btn btn-sm" style="background:var(--red-light);color:var(--red)" onclick="cancelOrder('${o.id}')">🗑️ ยกเลิก</button>
+      </div>` : ''}
+    </div>`).join('');
+}
+
+function cancelOrder(orderId) {
+  if (!confirm('ยืนยันยกเลิกออร์เดอร์ ' + orderId + '?')) return;
+  const order = DB.orders.find(o => o.id === orderId);
+  if (order) {
+    order.cancelled = true;
+    const tx = DB.transactions.find(t => t.id === orderId);
+    if (tx) tx.cancelled = true;
+    saveDB();
+    renderOrderHistory();
+    renderTransactions();
+    toast('ยกเลิกออร์เดอร์ ' + orderId);
+  }
+}
+
+function openEditOrder(orderId) {
+  const order = DB.orders.find(o => o.id === orderId);
+  if (!order) return;
+  const body = document.getElementById('edit-order-body');
+  body.innerHTML = `
+    <div style="font-size:12px;color:var(--gray-500);margin-bottom:12px">รหัส: ${order.id}</div>
+    ${order.items.map((item, idx) => `
+      <div class="card" style="margin-bottom:8px">
+        <div style="font-weight:600;margin-bottom:6px">${item.name}</div>
+        <div class="flex gap-2" style="align-items:center">
+          <div class="form-group" style="flex:1;margin:0">
+            <label class="form-label">จำนวน</label>
+            <input type="number" class="form-input" value="${item.qty}" min="0" id="edit-item-qty-${idx}" onchange="updateEditItem('${orderId}',${idx})">
+          </div>
+          <div class="form-group" style="flex:1;margin:0">
+            <label class="form-label">ราคา/ชิ้น</label>
+            <input type="number" class="form-input" value="${item.price}" min="0" step="0.50" id="edit-item-price-${idx}" onchange="updateEditItem('${orderId}',${idx})">
+          </div>
+        </div>
+      </div>`).join('')}
+    <div class="form-group">
+      <label class="form-label">ส่วนลด</label>
+      <input type="number" class="form-input" value="${order.discount}" min="0" id="edit-discount" onchange="updateEditDiscount('${orderId}')">
+    </div>
+    <div class="card" style="background:var(--blue-light)">
+      <div class="flex-between font-bold text-blue">
+        <span>ยอดสุทธิ</span><span id="edit-net-display">${fmt(order.net)}</span>
+      </div>
+    </div>
+    <button class="btn btn-success" style="width:100%;justify-content:center;margin-top:10px" onclick="saveEditOrder('${orderId}')">💾 บันทึก</button>`;
+  openModal('edit-order-modal');
+}
+
+function updateEditItem(orderId, idx) {
+  const order = DB.orders.find(o => o.id === orderId);
+  if (!order) return;
+  const qty = parseInt(document.getElementById(`edit-item-qty-${idx}`).value) || 0;
+  const price = parseFloat(document.getElementById(`edit-item-price-${idx}`).value) || 0;
+  order.items[idx].qty = qty;
+  order.items[idx].price = price;
+  order.items[idx].subtotal = price * qty;
+  const disc = parseFloat(document.getElementById('edit-discount').value) || 0;
+  const gross = order.items.reduce((s,i) => s + i.subtotal, 0);
+  document.getElementById('edit-net-display').textContent = fmt(Math.max(0, gross - disc));
+}
+
+function updateEditDiscount(orderId) {
+  const order = DB.orders.find(o => o.id === orderId);
+  if (!order) return;
+  const disc = parseFloat(document.getElementById('edit-discount').value) || 0;
+  const gross = order.items.reduce((s,i) => s + i.subtotal, 0);
+  document.getElementById('edit-net-display').textContent = fmt(Math.max(0, gross - disc));
+}
+
+function saveEditOrder(orderId) {
+  const order = DB.orders.find(o => o.id === orderId);
+  if (!order) return;
+  const disc = parseFloat(document.getElementById('edit-discount').value) || 0;
+  const gross = order.items.reduce((s,i) => s + i.subtotal, 0);
+  order.discount = disc;
+  order.gross = gross;
+  order.net = Math.max(0, gross - disc);
+  // Update transaction
+  const tx = DB.transactions.find(t => t.id === orderId);
+  if (tx) { tx.income = order.net; }
+  saveDB();
+  closeModal('edit-order-modal');
+  renderOrderHistory();
+  renderTransactions();
+  toast('บันทึกการแก้ไขสำเร็จ');
+}
+
+// ===================== TRANSACTIONS =====================
+function renderTransactions() {
+  const filterDate = document.getElementById('tx-filter-date').value;
+  let txs = DB.transactions.filter(t => !t.cancelled);
+  if (filterDate) txs = txs.filter(t => fmtDateOnly(t.datetime) === filterDate);
+
+  const totalIncome = txs.reduce((s,t) => s + (t.income||0), 0);
+  const totalExpense = txs.reduce((s,t) => s + (t.expense||0), 0);
+  const cashIncome = txs.filter(t=>t.payMethod==='cash'||t.type!=='sale').reduce((s,t) => s+(t.payMethod==='thai'?0:(t.income||0)), 0);
+  const thaiIncome = txs.filter(t=>t.payMethod==='thai').reduce((s,t) => s+(t.income||0), 0);
+
+  document.getElementById('tx-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">รายรับรวม</div><div class="stat-value text-green">${fmt(totalIncome)}</div></div>
+    <div class="stat-card"><div class="stat-label">รายจ่ายรวม</div><div class="stat-value text-red">${fmt(totalExpense)}</div></div>
+    <div class="stat-card"><div class="stat-label">กำไรสุทธิ</div><div class="stat-value text-blue">${fmt(totalIncome-totalExpense)}</div></div>
+    <div class="stat-card"><div class="stat-label">ไทยช่วยไทย</div><div class="stat-value text-orange">${fmt(thaiIncome)}</div></div>`;
+
+  let balance = 0;
+  const tbody = document.getElementById('tx-table-body');
+  const allTxs = DB.transactions.filter(t => !t.cancelled);
+  // For running balance, use all non-filtered then just display filtered
+  let allForBalance = allTxs.slice().sort((a,b) => new Date(a.datetime) - new Date(b.datetime));
+  const balMap = {};
+  allForBalance.forEach(t => {
+    balance += (t.income||0) - (t.expense||0);
+    balMap[t.id] = balance;
+  });
+
+  const displayTxs = filterDate
+    ? allTxs.filter(t => fmtDateOnly(t.datetime) === filterDate).slice().reverse()
+    : allTxs.slice().reverse();
+
+  if (displayTxs.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray" style="padding:20px">ยังไม่มีรายการ</td></tr>'; return; }
+
+  tbody.innerHTML = displayTxs.map(t => {
+    const isIncome = (t.income||0) > 0;
+    const isThai = t.payMethod === 'thai';
+    return `<tr>
+      <td style="font-size:11px">${fmtDate(t.datetime)}</td>
+      <td><span class="badge ${t.id.startsWith('S')?'badge-blue':t.id.startsWith('P')?'badge-orange':t.id.startsWith('E')?'badge-red':t.id.startsWith('T')?'badge-green':'badge-gray'}">${t.id.substring(0,10)}</span></td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.name}</td>
+      <td class="text-right ${isThai?'text-orange':'text-green'} font-bold">${(t.income||0)>0?fmt(t.income):''}</td>
+      <td class="text-right text-red font-bold">${(t.expense||0)>0?fmt(t.expense):''}</td>
+      <td class="text-right font-bold" style="color:${(balMap[t.id]||0)>=0?'var(--blue)':'var(--red)'}">${fmt(balMap[t.id]||0)}</td>
+      <td style="font-size:11px;color:var(--gray-400)">${t.note||''} ${isThai?'🤝':''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function showBalanceModal() {
+  const txs = DB.transactions.filter(t => !t.cancelled);
+  const mainBal = txs.reduce((s,t) => {
+    if (t.payMethod === 'thai') return s;
+    return s + (t.income||0) - (t.expense||0);
+  }, 0);
+  const thaiBal = txs.filter(t => t.payMethod === 'thai').reduce((s,t) => s + (t.income||0), 0);
+  document.getElementById('bal-main').textContent = fmt(mainBal);
+  document.getElementById('bal-thai').textContent = fmt(thaiBal);
+  openModal('balance-modal');
+}
+
+// ===================== PURCHASE =====================
+let currentPurchaseItems = [];
+
+function renderPurchasePage() {
+  renderPurchaseItemsList();
+  calcPurchaseTotal();
+}
+
+function openAddPurchaseItem() {
+  const catSel = document.getElementById('pur-cat');
+  catSel.innerHTML = DB.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+  filterPurchaseProducts();
+  openModal('add-purchase-modal');
+}
+
+function filterPurchaseProducts() {
+  const cat = document.getElementById('pur-cat').value;
+  const prods = cat === 'ทั้งหมด' ? DB.products : DB.products.filter(p => p.category === cat);
+  const sel = document.getElementById('pur-product');
+  sel.innerHTML = prods.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+}
+
+function addPurchaseItem() {
+  const productId = document.getElementById('pur-product').value;
+  const price = parseFloat(document.getElementById('pur-price').value) || 0;
+  const packs = parseInt(document.getElementById('pur-packs').value) || 1;
+  const unitsPerPack = parseInt(document.getElementById('pur-units-per-pack').value) || 1;
+  const prod = DB.products.find(p => p.id === productId);
+  if (!prod) return;
+  const totalUnits = packs * unitsPerPack;
+  const costPerUnit = packs > 0 && unitsPerPack > 0 ? price / totalUnits : 0;
+  currentPurchaseItems.push({
+    productId, productCode: prod.code || '', name: prod.name, category: prod.category,
+    pricePerPack: price, packs, unitsPerPack, totalUnits, costPerUnit,
+    totalCost: price * packs
+  });
+  closeModal('add-purchase-modal');
+  renderPurchaseItemsList();
+  calcPurchaseTotal();
+}
+
+function renderPurchaseItemsList() {
+  const list = document.getElementById('purchase-items-list');
+  if (currentPurchaseItems.length === 0) {
+    list.innerHTML = '<div class="card text-center text-gray">กดปุ่ม + เพิ่มสินค้า</div>';
+    return;
+  }
+  list.innerHTML = currentPurchaseItems.map((item, idx) => `
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <div style="font-weight:700">${item.name}</div>
+          <div style="font-size:12px;color:var(--gray-500)">${item.packs} แพ็ค × ${item.unitsPerPack} ชิ้น = ${item.totalUnits} ชิ้น</div>
+          <div style="font-size:12px;color:var(--gray-500)">Cost/unit: ${fmt(item.costPerUnit)}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:700;color:var(--blue)">${fmt(item.totalCost)}</div>
+          <button class="btn btn-sm" style="background:var(--red-light);color:var(--red);margin-top:4px" onclick="removePurchaseItem(${idx})">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function removePurchaseItem(idx) {
+  currentPurchaseItems.splice(idx, 1);
+  renderPurchaseItemsList();
+  calcPurchaseTotal();
+}
+
+function calcPurchaseTotal() {
+  const disc = parseFloat(document.getElementById('purchase-discount-input')?.value) || 0;
+  const subtotal = currentPurchaseItems.reduce((s, i) => s + i.totalCost, 0);
+  const total = Math.max(0, subtotal - disc);
+  document.getElementById('purchase-total-display').textContent = fmt(total);
+}
+
+function addPurchaseDiscount() {
+  const row = document.getElementById('purchase-discount-row');
+  row.style.display = row.style.display === 'none' ? 'block' : 'none';
+}
+
+function savePurchase() {
+  if (currentPurchaseItems.length === 0) { toast('กรุณาเพิ่มสินค้าก่อน', 'error'); return; }
+  const disc = parseFloat(document.getElementById('purchase-discount-input')?.value) || 0;
+  const subtotal = currentPurchaseItems.reduce((s, i) => s + i.totalCost, 0);
+  const total = Math.max(0, subtotal - disc);
+  const purchaseId = genId('P');
+  const now = new Date().toISOString();
+
+  // Add to purchase history
+  DB.purchaseHistory.push({
+    id: purchaseId, datetime: now,
+    items: currentPurchaseItems.map(i => ({...i})),
+    subtotal, discount: disc, total
+  });
+
+  // Update purchases (for stock calculation)
+  currentPurchaseItems.forEach(item => {
+    DB.purchases.push({
+      purchaseId, productId: item.productId, productCode: item.productCode,
+      name: item.name, datetime: now, packs: item.packs, unitsPerPack: item.unitsPerPack,
+      totalUnits: item.totalUnits, pricePerPack: item.pricePerPack, costPerUnit: item.costPerUnit
+    });
+  });
+
+  // Transaction
+  DB.transactions.push({
+    id: purchaseId, datetime: now,
+    name: 'ซื้อสินค้า: ' + currentPurchaseItems.map(i=>i.name).join(', ').substring(0,40),
+    income: 0, expense: total, note: disc > 0 ? `ส่วนลด ${fmt(disc)}` : '', type: 'purchase'
+  });
+
+  saveDB();
+  currentPurchaseItems = [];
+  renderPurchasePage();
+  renderStock();
+  toast('บันทึกการซื้อ ' + purchaseId + ' สำเร็จ!');
+  syncToGSheet('purchase', DB.purchaseHistory[DB.purchaseHistory.length - 1]);
+
+  // Show purchase history
+  showPage('purchase-history');
+}
+
+// ===================== PURCHASE HISTORY =====================
+function renderPurchaseHistory() {
+  const filterDate = document.getElementById('ph-filter-date').value;
+  let history = [...DB.purchaseHistory].reverse();
+  if (filterDate) history = history.filter(h => fmtDateOnly(h.datetime) === filterDate);
+  const list = document.getElementById('purchase-history-list');
+  if (history.length === 0) {
+    list.innerHTML = '<div class="card text-center text-gray">ยังไม่มีประวัติการซื้อ</div>';
+    return;
+  }
+  list.innerHTML = history.map(h => `
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:8px">
+        <span class="badge badge-orange">${h.id}</span>
+        <span style="font-size:11px;color:var(--gray-400)">${fmtDate(h.datetime)}</span>
+      </div>
+      ${h.items.map(i => `
+        <div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--gray-100)">
+          <div class="flex-between">
+            <span>${i.productCode ? '['+i.productCode+'] ':''}<strong>${i.name}</strong></span>
+            <span style="font-weight:700">${fmt(i.totalCost)}</span>
+          </div>
+          <div style="color:var(--gray-500)">${i.packs} แพ็ค × ${i.unitsPerPack} ชิ้น = ${i.totalUnits} ชิ้น | Cost/unit: ${fmt(i.costPerUnit)}</div>
+        </div>`).join('')}
+      <div style="margin-top:8px">
+        <div class="flex-between" style="font-size:13px"><span style="color:var(--gray-500)">รวม</span><span style="font-weight:700">${fmt(h.subtotal)}</span></div>
+        ${h.discount>0?`<div class="flex-between" style="font-size:12px;color:var(--green)"><span>ส่วนลด</span><span>-${fmt(h.discount)}</span></div>`:''}
+        <div class="flex-between font-bold text-orange" style="font-size:15px"><span>จ่ายทั้งหมด</span><span>${fmt(h.total)}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+// ===================== STOCK =====================
+let stockSearch = '';
+function filterStock(q) { stockSearch = q; renderStock(); }
+
+function renderStock() {
+  const tbody = document.getElementById('stock-table-body');
+  let prods = DB.products;
+  if (stockSearch) prods = prods.filter(p => p.name.toLowerCase().includes(stockSearch.toLowerCase()) || (p.code||'').toLowerCase().includes(stockSearch.toLowerCase()));
+
+  if (prods.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray" style="padding:20px">ไม่มีสินค้า</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = prods.map(p => {
+    const s = getStock(p.id);
+    const lowStock = s.remaining <= 5 && s.remaining > 0;
+    const oos = s.remaining <= 0;
+    return `<tr class="${lowStock?'low-stock':''}">
+      <td style="font-size:11px">${p.code||'-'}</td>
+      <td style="font-weight:600">${p.name}</td>
+      <td><span class="badge badge-gray">${p.category||'-'}</span></td>
+      <td class="text-right">${s.bought}</td>
+      <td class="text-right text-red">${s.sold}</td>
+      <td class="text-right font-bold" style="color:${oos?'var(--red)':s.remaining<=5?'var(--orange)':'var(--green)'}">${s.remaining}</td>
+      <td>${oos?'<span class="badge badge-red">หมด</span>':lowStock?'<span class="badge badge-orange">ใกล้หมด</span>':'<span class="badge badge-green">OK</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  const content = document.getElementById('dashboard-content');
+  const totalOrders = DB.orders.filter(o=>!o.cancelled).length;
+  const totalRevenue = DB.orders.filter(o=>!o.cancelled).reduce((s,o)=>s+o.net,0);
+  const totalExpense = DB.transactions.filter(t=>!t.cancelled&&t.type!=='sale').reduce((s,t)=>s+(t.expense||0),0);
+  const totalPurchase = DB.transactions.filter(t=>!t.cancelled&&t.type==='purchase').reduce((s,t)=>s+(t.expense||0),0);
+
+  // Top products
+  const prodSales = {};
+  DB.orders.filter(o=>!o.cancelled).flatMap(o=>o.items).forEach(i => {
+    if (!prodSales[i.productId]) prodSales[i.productId] = { name:i.name, qty:0, revenue:0 };
+    prodSales[i.productId].qty += i.qty;
+    prodSales[i.productId].revenue += i.subtotal;
+  });
+  const topProds = Object.values(prodSales).sort((a,b)=>b.qty-a.qty).slice(0,5);
+
+  // Low stock
+  const lowStockProds = DB.products.filter(p => {
+    const s = getStock(p.id);
+    return s.remaining <= 5;
+  });
+
+  // Today's stats
+  const today = new Date().toISOString().split('T')[0];
+  const todayOrders = DB.orders.filter(o => !o.cancelled && fmtDateOnly(o.datetime) === today);
+  const todayRevenue = todayOrders.reduce((s,o)=>s+o.net,0);
+
+  content.innerHTML = `
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-label">รายได้วันนี้</div><div class="stat-value text-green">${fmt(todayRevenue)}</div></div>
+      <div class="stat-card"><div class="stat-label">ออร์เดอร์วันนี้</div><div class="stat-value text-blue">${todayOrders.length}</div></div>
+      <div class="stat-card"><div class="stat-label">รายได้รวม</div><div class="stat-value text-blue">${fmt(totalRevenue)}</div></div>
+      <div class="stat-card"><div class="stat-label">ต้นทุนสินค้า</div><div class="stat-value text-orange">${fmt(totalPurchase)}</div></div>
+    </div>
+
+    ${lowStockProds.length > 0 ? `
+    <div class="alert alert-warning">⚠️ สินค้าใกล้หมด ${lowStockProds.length} รายการ</div>
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-weight:700;margin-bottom:8px">🚨 สินค้าต้องเติม</div>
+      ${lowStockProds.map(p => {
+        const s = getStock(p.id);
+        return `<div class="flex-between" style="padding:5px 0;border-bottom:1px solid var(--gray-100)">
+          <span>${p.name}</span>
+          <span class="badge ${s.remaining===0?'badge-red':'badge-orange'}">${s.remaining===0?'หมด':s.remaining+' ชิ้น'}</span>
+        </div>`;
+      }).join('')}
+    </div>` : '<div class="alert alert-success">✅ สต๊อกสินค้าพอเพียงทุกรายการ</div>'}
+
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-weight:700;margin-bottom:8px">🏆 สินค้าขายดี (Top 5)</div>
+      ${topProds.length === 0 ? '<div class="text-gray">ยังไม่มีข้อมูล</div>' :
+        topProds.map((p,i) => `
+          <div class="flex-between" style="padding:5px 0;border-bottom:1px solid var(--gray-100)">
+            <span><strong>${i+1}.</strong> ${p.name}</span>
+            <div style="text-align:right">
+              <div style="font-weight:700;color:var(--blue)">${fmt(p.revenue)}</div>
+              <div style="font-size:11px;color:var(--gray-400)">${p.qty} ชิ้น</div>
+            </div>
+          </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px">📈 สรุปภาพรวม</div>
+      <div class="flex-between" style="padding:5px 0"><span>รายได้รวมทั้งหมด</span><span class="text-green font-bold">${fmt(totalRevenue)}</span></div>
+      <div class="flex-between" style="padding:5px 0"><span>ต้นทุนสินค้า</span><span class="text-orange font-bold">${fmt(totalPurchase)}</span></div>
+      <div class="flex-between" style="padding:5px 0"><span>ค่าใช้จ่ายอื่น</span><span class="text-red font-bold">${fmt(totalExpense - totalPurchase)}</span></div>
+      <div class="divider"></div>
+      <div class="flex-between" style="font-size:16px"><span style="font-weight:700">กำไรสุทธิ</span><span class="font-bold" style="color:${totalRevenue-totalExpense>=0?'var(--green)':'var(--red)'};font-size:18px">${fmt(totalRevenue - totalExpense)}</span></div>
+    </div>`;
+}
+
+// ===================== ADJUST =====================
+let transferType = 'in';
+let stockAdjType = 'add';
+let cashAdjType = 'add';
+
+function switchAdjustTab(tab, btn) {
+  document.querySelectorAll('.adjust-tab').forEach(t => t.style.display = 'none');
+  document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('adjust-' + tab).style.display = 'block';
+  btn.classList.add('active');
+}
+
+function setTransferType(t) {
+  transferType = t;
+  document.getElementById('tx-in-btn').className = t==='in' ? 'btn btn-success' : 'btn btn-ghost';
+  document.getElementById('tx-out-btn').className = t==='out' ? 'btn btn-danger' : 'btn btn-ghost';
+  document.getElementById('tx-in-btn').style.flex = '1'; document.getElementById('tx-in-btn').style.justifyContent = 'center';
+  document.getElementById('tx-out-btn').style.flex = '1'; document.getElementById('tx-out-btn').style.justifyContent = 'center';
+}
+
+function setStockAdjType(t) {
+  stockAdjType = t;
+  document.getElementById('sadj-add-btn').className = t==='add' ? 'btn btn-success' : 'btn btn-ghost';
+  document.getElementById('sadj-sub-btn').className = t==='sub' ? 'btn btn-danger' : 'btn btn-ghost';
+  document.getElementById('sadj-add-btn').style.flex='1';document.getElementById('sadj-add-btn').style.justifyContent='center';
+  document.getElementById('sadj-sub-btn').style.flex='1';document.getElementById('sadj-sub-btn').style.justifyContent='center';
+}
+
+function setCashAdjType(t) {
+  cashAdjType = t;
+  document.getElementById('cadj-add-btn').className = t==='add' ? 'btn btn-success' : 'btn btn-ghost';
+  document.getElementById('cadj-sub-btn').className = t==='sub' ? 'btn btn-danger' : 'btn btn-ghost';
+  document.getElementById('cadj-add-btn').style.flex='1';document.getElementById('cadj-add-btn').style.justifyContent='center';
+  document.getElementById('cadj-sub-btn').style.flex='1';document.getElementById('cadj-sub-btn').style.justifyContent='center';
+}
+
+function populateAdjustSelects() {
+  const sel = document.getElementById('sadj-product');
+  sel.innerHTML = DB.products.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+}
+
+function saveExpense() {
+  const name = document.getElementById('exp-name').value.trim();
+  const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
+  const note = document.getElementById('exp-note').value;
+  if (!name || !amount) { toast('กรุณาใส่ชื่อรายการและจำนวนเงิน', 'error'); return; }
+  const id = genId('E');
+  DB.transactions.push({ id, datetime: new Date().toISOString(), name, income: 0, expense: amount, note, type: 'expense' });
+  saveDB();
+  document.getElementById('exp-name').value = '';
+  document.getElementById('exp-amount').value = '';
+  document.getElementById('exp-note').value = '';
+  toast('บันทึกค่าใช้จ่าย ' + id);
+}
+
+function saveTransfer() {
+  const name = document.getElementById('tf-name').value.trim();
+  const amount = parseFloat(document.getElementById('tf-amount').value) || 0;
+  const note = document.getElementById('tf-note').value;
+  if (!name || !amount) { toast('กรุณากรอกข้อมูลให้ครบ', 'error'); return; }
+  const id = genId('T');
+  DB.transactions.push({
+    id, datetime: new Date().toISOString(), name,
+    income: transferType==='in' ? amount : 0,
+    expense: transferType==='out' ? amount : 0,
+    note, type: 'transfer'
+  });
+  saveDB();
+  document.getElementById('tf-name').value=''; document.getElementById('tf-amount').value=''; document.getElementById('tf-note').value='';
+  toast('บันทึกรายการ ' + id);
+}
+
+function saveStockAdj() {
+  const productId = document.getElementById('sadj-product').value;
+  const qty = parseInt(document.getElementById('sadj-qty').value) || 0;
+  const note = document.getElementById('sadj-note').value;
+  if (!productId || !qty) { toast('กรุณากรอกข้อมูล', 'error'); return; }
+  DB.stockAdjustments.push({ id: genId('SA'), datetime: new Date().toISOString(), productId, type: stockAdjType, qty, note });
+  saveDB();
+  document.getElementById('sadj-qty').value='1'; document.getElementById('sadj-note').value='';
+  toast('ปรับสต๊อกสำเร็จ');
+  renderStock();
+}
+
+function saveCashAdj() {
+  const amount = parseFloat(document.getElementById('cadj-amount').value) || 0;
+  const note = document.getElementById('cadj-note').value;
+  if (!amount) { toast('กรุณาใส่จำนวนเงิน', 'error'); return; }
+  const id = genId('A');
+  DB.transactions.push({
+    id, datetime: new Date().toISOString(),
+    name: cashAdjType==='add' ? 'ปรับเงินสด (เกิน)' : 'ปรับเงินสด (ขาด)',
+    income: cashAdjType==='add' ? amount : 0,
+    expense: cashAdjType==='sub' ? amount : 0,
+    note, type: 'cash-adj'
+  });
+  saveDB();
+  document.getElementById('cadj-amount').value=''; document.getElementById('cadj-note').value='';
+  toast('บันทึกการปรับเงินสด ' + id);
+}
+
+// ===================== PRODUCTS =====================
+let productCatFilter = 'ทั้งหมด';
+
+function renderProductsPage() {
+  renderProductTabs();
+  renderProductsGrid();
+}
+
+function renderProductTabs() {
+  document.getElementById('product-tabs').innerHTML = DB.categories.map(c =>
+    `<button class="tab-btn ${c===productCatFilter?'active':''}" onclick="setProductCat('${c}')">${c}</button>`
+  ).join('');
+}
+
+function setProductCat(cat) {
+  productCatFilter = cat;
+  renderProductTabs();
+  renderProductsGrid();
+}
+
+function renderProductsGrid() {
+  const grid = document.getElementById('products-grid');
+  const prods = productCatFilter === 'ทั้งหมด' ? DB.products : DB.products.filter(p => p.category === productCatFilter);
+  if (prods.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--gray-400)">ยังไม่มีสินค้า — กด + สินค้า เพื่อเพิ่ม</div>';
+    return;
+  }
+  grid.innerHTML = prods.map(p => {
+    const s = getStock(p.id);
+    return `
+      <div class="product-card" onclick="openProductDetail('${p.id}')">
+        <span class="badge product-stock-badge ${s.remaining===0?'badge-red':s.remaining<=5?'badge-orange':'badge-green'}">${s.remaining===0?'หมด':s.remaining}</span>
+        ${p.imageData ? `<img class="product-img" src="${p.imageData}" alt="${p.name}">` : `<div class="product-img-placeholder">🛒</div>`}
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">${fmt(p.price)}</div>
+        <div style="font-size:10px;color:var(--gray-400);margin-top:2px">${p.code||''}</div>
+      </div>`;
+  }).join('');
+}
+
+function openAddCategory() {
+  document.getElementById('new-cat-name').value = '';
+  openModal('add-cat-modal');
+}
+
+function saveCategory() {
+  const name = document.getElementById('new-cat-name').value.trim();
+  if (!name) { toast('กรุณาใส่ชื่อหมวด', 'error'); return; }
+  if (DB.categories.includes(name)) { toast('หมวดนี้มีอยู่แล้ว', 'error'); return; }
+  DB.categories.push(name);
+  saveDB();
+  closeModal('add-cat-modal');
+  renderProductTabs();
+  renderOrderTabs();
+  toast('เพิ่มหมวด ' + name + ' สำเร็จ');
+}
+
+let editingProductId = null;
+function openAddProduct(productId) {
+  editingProductId = productId || null;
+  const modal = document.getElementById('add-product-modal');
+  document.getElementById('add-product-title').textContent = productId ? '✏️ แก้ไขสินค้า' : '+ เพิ่มสินค้าใหม่';
+  const catSel = document.getElementById('prod-category');
+  catSel.innerHTML = DB.categories.filter(c=>c!=='ทั้งหมด').map(c => `<option value="${c}">${c}</option>`).join('');
+
+  if (productId) {
+    const p = DB.products.find(pr => pr.id === productId);
+    if (p) {
+      document.getElementById('prod-code').value = p.code || '';
+      document.getElementById('prod-name').value = p.name;
+      document.getElementById('prod-price').value = p.price;
+      catSel.value = p.category;
+      if (p.imageData) {
+        document.getElementById('prod-img-preview').innerHTML = `<img src="${p.imageData}" style="max-height:80px;border-radius:6px">`;
+      }
+    }
+  } else {
+    document.getElementById('prod-code').value = '';
+    document.getElementById('prod-name').value = '';
+    document.getElementById('prod-price').value = '';
+    document.getElementById('prod-img-preview').innerHTML = '📷 แตะเพื่อเลือกรูป';
+    document.getElementById('prod-img-input').value = '';
+  }
+  openModal('add-product-modal');
+}
+
+let pendingImageData = null;
+function previewProductImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    pendingImageData = e.target.result;
+    document.getElementById('prod-img-preview').innerHTML = `<img src="${pendingImageData}" style="max-height:80px;border-radius:6px">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveProduct() {
+  const code = document.getElementById('prod-code').value.trim();
+  const name = document.getElementById('prod-name').value.trim();
+  const price = parseFloat(document.getElementById('prod-price').value) || 0;
+  const category = document.getElementById('prod-category').value;
+  if (!name || !price) { toast('กรุณาใส่ชื่อสินค้าและราคา', 'error'); return; }
+
+  if (editingProductId) {
+    const p = DB.products.find(pr => pr.id === editingProductId);
+    if (p) {
+      p.code = code; p.name = name; p.price = price; p.category = category;
+      if (pendingImageData) p.imageData = pendingImageData;
+    }
+    toast('แก้ไขสินค้าสำเร็จ');
+  } else {
+    DB.products.push({
+      id: genId('PR'), code, name, price, category,
+      imageData: pendingImageData || null, createdAt: new Date().toISOString()
+    });
+    toast('เพิ่มสินค้า ' + name + ' สำเร็จ');
+  }
+  pendingImageData = null;
+  saveDB();
+  closeModal('add-product-modal');
+  renderProductsPage();
+  renderOrderPage();
+}
+
+function openProductDetail(productId) {
+  const p = DB.products.find(pr => pr.id === productId);
+  if (!p) return;
+  const s = getStock(p.id);
+  document.getElementById('pd-title').textContent = p.name;
+
+  // Purchase history for this product
+  const purHistory = DB.purchaseHistory.filter(ph => ph.items.some(i => i.productId === productId));
+
+  const body = document.getElementById('pd-body');
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      ${p.imageData ? `<img src="${p.imageData}" style="width:70px;height:70px;border-radius:8px;object-fit:cover">` : '<div style="width:70px;height:70px;background:var(--gray-100);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px">🛒</div>'}
+      <div>
+        <div style="font-size:11px;color:var(--gray-400)">${p.code||'ไม่มีรหัส'} • ${p.category}</div>
+        <div style="font-size:18px;font-weight:800;color:var(--blue)">${fmt(p.price)}</div>
+        <div style="font-size:13px;color:${s.remaining===0?'var(--red)':s.remaining<=5?'var(--orange)':'var(--green)'};font-weight:600">คงเหลือ: ${s.remaining} ชิ้น</div>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="openAddProduct('${p.id}')">✏️ แก้ไขสินค้า</button>
+    <div class="divider"></div>
+    <div style="font-weight:700;margin-bottom:8px">📦 ประวัติการซื้อเข้า</div>
+    ${purHistory.length === 0 ? '<div class="text-gray">ยังไม่มีประวัติ</div>' :
+      purHistory.map(ph => {
+        const item = ph.items.find(i => i.productId === productId);
+        if (!item) return '';
+        // Check if sold out
+        const soldInThisBatch = Math.min(item.totalUnits, s.sold);
+        const inStock = s.remaining > 0;
+        return `<div class="card" style="margin-bottom:8px;background:${inStock?'var(--white)':'var(--gray-50)'}">
+          <div class="flex-between" style="margin-bottom:4px">
+            <span class="badge badge-orange">${ph.id}</span>
+            <span style="font-size:11px;color:var(--gray-400)">${fmtDate(ph.datetime)}</span>
+            <span class="badge ${inStock?'badge-green':'badge-gray'}">${inStock?'In Stock':'หมด'}</span>
+          </div>
+          <div style="font-size:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px">
+            <div>ต้นทุน/แพ็ค: <strong>${fmt(item.pricePerPack)}</strong></div>
+            <div>จำนวน: <strong>${item.packs} แพ็ค × ${item.unitsPerPack} ชิ้น</strong></div>
+            <div>Cost/unit: <strong>${fmt(item.costPerUnit)}</strong></div>
+            <div>Price: <strong>${fmt(p.price)}</strong></div>
+            <div class="text-green">Revenue: <strong>${fmt(p.price * item.totalUnits)}</strong></div>
+            <div class="text-blue">Profit: <strong>${fmt((p.price - item.costPerUnit) * item.totalUnits)}</strong></div>
+            <div>Profit/unit: <strong>${fmt(p.price - item.costPerUnit)}</strong></div>
+          </div>
+        </div>`;
+      }).join('')}`;
+  openModal('product-detail-modal');
+}
+
+// ===================== GOOGLE SHEETS =====================
+function openGSheet(type) {
+  const viewUrl = DB.settings.gsheetViewUrl;
+  if (viewUrl) {
+    window.open(viewUrl, '_blank');
+  } else {
+    // Show setup modal
+    document.getElementById('gsheet-url-input').value = DB.settings.gsheetUrl || '';
+    document.getElementById('gsheet-view-url').value = DB.settings.gsheetViewUrl || '';
+    document.getElementById('gsheet-instructions').innerHTML = `
+      <ol style="padding-left:16px;line-height:2">
+        <li>เปิด <a href="https://sheets.google.com" target="_blank" style="color:var(--blue)">Google Sheets</a> → สร้าง Sheet ใหม่</li>
+        <li>ใน Sheet นั้น ไปที่ <strong>Extensions → Apps Script</strong></li>
+        <li>ลบโค้ดเดิมทิ้งและวางโค้ดด้านล่างนี้</li>
+        <li>กด Deploy → New deployment → Web app</li>
+        <li>ตั้ง Execute as: Me, Who has access: Anyone</li>
+        <li>Copy Web App URL แล้วนำมาวางที่ช่องด้านบน</li>
+      </ol>
+      <details style="margin-top:10px">
+        <summary style="cursor:pointer;color:var(--blue);font-weight:600">คัดลอกโค้ด Apps Script</summary>
+        <pre style="background:var(--gray-100);padding:10px;border-radius:6px;overflow-x:auto;font-size:10px;margin-top:8px">${getAppsScriptCode()}</pre>
+      </details>`;
+    openModal('gsheet-modal');
+  }
+}
+
+function saveGSheetConfig() {
+  DB.settings.gsheetUrl = document.getElementById('gsheet-url-input').value.trim();
+  DB.settings.gsheetViewUrl = document.getElementById('gsheet-view-url').value.trim();
+  saveDB();
+  closeModal('gsheet-modal');
+  toast('บันทึกการตั้งค่า Google Sheets สำเร็จ');
+}
+
+async function syncToGSheet(type, data) {
+  if (!DB.settings.gsheetUrl) return;
+  try {
+    await fetch(DB.settings.gsheetUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, data })
+    });
+  } catch(e) { console.log('GSheet sync skipped:', e.message); }
+}
+
+function getAppsScriptCode() {
+  return `function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+  var type = data.type;
+  var d = data.data;
+  
+  if (type === 'order') {
+    var s = sheet.getSheetByName('Orders') || sheet.insertSheet('Orders');
+    if (s.getLastRow() === 0) s.appendRow(['รหัส','วันที่','สินค้า','จำนวน','รวม','ส่วนลด','สุทธิ','วิธีจ่าย','โน๊ต']);
+    d.items.forEach(function(item) {
+      s.appendRow([d.id, d.datetime, item.name, item.qty, item.subtotal, d.discount, d.net, d.payMethod, d.note]);
+    });
+  } else if (type === 'purchase') {
+    var s = sheet.getSheetByName('Purchases') || sheet.insertSheet('Purchases');
+    if (s.getLastRow() === 0) s.appendRow(['รหัส','วันที่','สินค้า','แพ็ค','ชิ้น/แพ็ค','ชิ้นรวม','ต้นทุน/ชิ้น','รวม','ส่วนลด','จ่ายรวม']);
+    d.items.forEach(function(item) {
+      s.appendRow([d.id, d.datetime, item.name, item.packs, item.unitsPerPack, item.totalUnits, item.costPerUnit, item.totalCost, d.discount, d.total]);
+    });
+  }
+  
+  return ContentService.createTextOutput('OK');
+}`;
+}
+
+// ===================== INIT =====================
+loadDB();
+showPage('order');
+</script>
+</body>
+</html>
